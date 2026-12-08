@@ -1,3 +1,4 @@
+
 // @ts-nocheck
 const menuItems = {
     cakes: [
@@ -49,6 +50,43 @@ function saveCart() {
 
 function saveCustomer() {
     localStorage.setItem("cafeCustomer", JSON.stringify(customer));
+}
+
+// CUSTOM CONFIRMATION BOX
+function showCafeConfirmation(message, onConfirm) {
+    const overlay = document.createElement("div");
+    overlay.className = "confirmation-overlay";
+
+    const modal = document.createElement("div");
+    modal.className = "confirmation-box";
+
+    modal.innerHTML = `
+        <h2>Are You Sure?</h2>
+        <p>${escapeHTML(message)}</p>
+
+        <div class="confirmation-buttons">
+            <button class="keep-order-button">Keep Order</button>
+            <button class="confirm-cancel-button">Yes, Cancel</button>
+        </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    modal.querySelector(".keep-order-button").addEventListener("click", function() {
+        overlay.remove();
+    });
+
+    modal.querySelector(".confirm-cancel-button").addEventListener("click", function() {
+        overlay.remove();
+        onConfirm();
+    });
+
+    overlay.addEventListener("click", function(event) {
+        if (event.target === overlay) {
+            overlay.remove();
+        }
+    });
 }
 
 function showPanel(panelId) {
@@ -200,15 +238,14 @@ function updateCartItem(id, change) {
 function removeCartItem(id) {
     if (!cart[id]) return;
 
-    const confirmRemove = confirm(
-        "Are you sure you want to remove " + cart[id].name + " from your cart?"
+    showCafeConfirmation(
+        "Are you sure you want to remove " + cart[id].name + " from your cart?",
+        function() {
+            delete cart[id];
+            saveCart();
+            updateCart();
+        }
     );
-
-    if (confirmRemove) {
-        delete cart[id];
-        saveCart();
-        updateCart();
-    }
 }
 
 function updateCart() {
@@ -273,11 +310,7 @@ function updateCart() {
 }
 
 function showLogin() {
-    if (customer) {
-        showOrderInformation();
-    } else {
-        showPanel("login");
-    }
+    showPanel("login");
 }
 
 function showOrderInformation() {
@@ -475,5 +508,20 @@ document.getElementById("account-link").addEventListener("click", function(event
     event.preventDefault();
     showLogin();
 });
+
+document.querySelectorAll('nav a[href="#cart"]').forEach(function(link) {
+    link.addEventListener("click", function(event) {
+        event.preventDefault();
+        showPanel(null);
+
+        document.getElementById("cart").scrollIntoView({
+            behavior: "smooth"
+        });
+    });
+});
+
+if (customer) {
+    document.getElementById("account-link").textContent = "My Account";
+}
 
 updateCart();
