@@ -642,3 +642,78 @@ footer p {
         font-size: 15px;
     }
 }
+
+/* CUSTOM CONFIRMATION BOX */
+.confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(40, 30, 22, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.confirmation-box {
+    background: #faf6ef;
+    width: 100%;
+    max-width: 380px;
+    padding: 30px 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    animation: modalAppear 0.2s ease;
+}
+
+.confirmation-box h2 {
+    color: #49382e;
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.confirmation-box p {
+    color: #6b584a;
+    line-height: 1.5;
+    margin-bottom: 25px;
+}
+
+.confirmation-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.confirmation-buttons button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    font-family: Georgia, serif;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.keep-order-button {
+    background: #eee4d6;
+    color: #49382e;
+}
+
+.confirm-cancel-button {
+    background: #49382e;
+    color: #faf6ef;
+}
+
+.confirmation-buttons button:hover {
+    opacity: 0.85;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
