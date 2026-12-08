@@ -756,3 +756,8 @@ footer p {
     color: #806b5a;
     margin: 0;
 }
+
+.no-button {
+    background: #eee4d6;
+    color: #49382e;
+}
