@@ -1,3 +1,5 @@
 [user]
 	name = Annicka Cabulay
 	email = annickacabulay18@gmail.com
+[credential]
+	helper = store
