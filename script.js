@@ -94,6 +94,8 @@ function showCafeConfirmation(message, onConfirm) {
         <p>${escapeHTML(message)}</p>
 
         <div class="confirmation-buttons">
+            <button class="keep-order-button">Keep Order</button>
+            <button class="no-button">No</button>
             <button class="confirm-cancel-button">Yes</button>
         </div>
     `;
@@ -101,6 +103,13 @@ function showCafeConfirmation(message, onConfirm) {
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
 
+    modal.querySelector(".keep-order-button").addEventListener("click", function() {
+        overlay.remove();
+    });
+
+    modal.querySelector(".no-button").addEventListener("click", function() {
+        overlay.remove();
+    });
 
     modal.querySelector(".confirm-cancel-button").addEventListener("click", function() {
         overlay.remove();
@@ -113,7 +122,6 @@ function showCafeConfirmation(message, onConfirm) {
         }
     });
 }
-
 function showPanel(panelId) {
     const panels = [
         "login",
