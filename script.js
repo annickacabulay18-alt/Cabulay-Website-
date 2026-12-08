@@ -1,4 +1,3 @@
-
 // @ts-nocheck
 const menuItems = {
     cakes: [
@@ -50,43 +49,6 @@ function saveCart() {
 
 function saveCustomer() {
     localStorage.setItem("cafeCustomer", JSON.stringify(customer));
-}
-
-// CUSTOM CONFIRMATION BOX
-function showCafeConfirmation(message, onConfirm) {
-    const overlay = document.createElement("div");
-    overlay.className = "confirmation-overlay";
-
-    const modal = document.createElement("div");
-    modal.className = "confirmation-box";
-
-    modal.innerHTML = `
-        <h2>Are You Sure?</h2>
-        <p>${escapeHTML(message)}</p>
-
-        <div class="confirmation-buttons">
-            <button class="keep-order-button">Keep Order</button>
-            <button class="confirm-cancel-button">Yes, Cancel</button>
-        </div>
-    `;
-
-    overlay.appendChild(modal);
-    document.body.appendChild(overlay);
-
-    modal.querySelector(".keep-order-button").addEventListener("click", function() {
-        overlay.remove();
-    });
-
-    modal.querySelector(".confirm-cancel-button").addEventListener("click", function() {
-        overlay.remove();
-        onConfirm();
-    });
-
-    overlay.addEventListener("click", function(event) {
-        if (event.target === overlay) {
-            overlay.remove();
-        }
-    });
 }
 
 function showPanel(panelId) {
@@ -238,14 +200,15 @@ function updateCartItem(id, change) {
 function removeCartItem(id) {
     if (!cart[id]) return;
 
-    showCafeConfirmation(
-        "Are you sure you want to remove " + cart[id].name + " from your cart?",
-        function() {
-            delete cart[id];
-            saveCart();
-            updateCart();
-        }
+    const confirmRemove = confirm(
+        "Are you sure you want to remove " + cart[id].name + " from your cart?"
     );
+
+    if (confirmRemove) {
+        delete cart[id];
+        saveCart();
+        updateCart();
+    }
 }
 
 function updateCart() {
@@ -479,49 +442,33 @@ function confirmOrder() {
 }
 
 function logout() {
-    const confirmLogout = confirm(
-        "Are you sure you want to change your account?"
+    showCafeConfirmation(
+        "Are you sure you want to change your account?",
+        function() {
+            customer = null;
+            localStorage.removeItem("cafeCustomer");
+
+            document.getElementById("account-link").textContent = "Login";
+
+            document.getElementById("login-form").reset();
+            document.getElementById("information-form").reset();
+
+            showPanel("login");
+        }
     );
-
-    if (confirmLogout) {
-        customer = null;
-        localStorage.removeItem("cafeCustomer");
-
-        document.getElementById("account-link").textContent = "Login";
-
-        document.getElementById("login-form").reset();
-        document.getElementById("information-form").reset();
-
-        showPanel("login");
-    }
 }
 
 function newOrder() {
-    showPanel(null);
+    showCafeConfirmation(
+        "Are you sure you want to start a new order?",
+        function() {
+            showPanel(null);
 
-    document.getElementById("menu").scrollIntoView({
-        behavior: "smooth"
-    });
-}
-
-document.getElementById("account-link").addEventListener("click", function(event) {
-    event.preventDefault();
-    showLogin();
-});
-
-document.querySelectorAll('nav a[href="#cart"]').forEach(function(link) {
-    link.addEventListener("click", function(event) {
-        event.preventDefault();
-        showPanel(null);
-
-        document.getElementById("cart").scrollIntoView({
-            behavior: "smooth"
-        });
-    });
-});
-
-if (customer) {
-    document.getElementById("account-link").textContent = "My Account";
+            document.getElementById("menu").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+    );
 }
 
 updateCart();
