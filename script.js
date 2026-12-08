@@ -53,6 +53,35 @@ function saveCustomer() {
 }
 
 // CUSTOM CONFIRMATION BOX
+function showCafeNotice(message) {
+    const overlay = document.createElement("div");
+    overlay.className = "confirmation-overlay";
+
+    const modal = document.createElement("div");
+    modal.className = "confirmation-box";
+
+    modal.innerHTML = `
+        <h2>Added to Cart!</h2>
+        <p>${escapeHTML(message)}</p>
+        <div class="confirmation-buttons">
+            <button class="keep-order-button">Continue Shopping</button>
+        </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    modal.querySelector(".keep-order-button").addEventListener("click", function() {
+        overlay.remove();
+    });
+
+    overlay.addEventListener("click", function(event) {
+        if (event.target === overlay) {
+            overlay.remove();
+        }
+    });
+}
+
 function showCafeConfirmation(message, onConfirm) {
     const overlay = document.createElement("div");
     overlay.className = "confirmation-overlay";
@@ -198,7 +227,7 @@ function addToCart(category, index) {
     saveCart();
     updateCart();
 
-    alert(product.name + " added to your cart!");
+    showCafeNotice(product.name + " has been added to your cart.");
 }
 
 function orderNow(category, index) {
