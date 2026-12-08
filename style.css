@@ -761,3 +761,15 @@ footer p {
     background: #eee4d6;
     color: #49382e;
 }
+
+.confirmation-box .confirmation-buttons .no-button {
+    background-color: #eee4d6 !important;
+    color: #49382e !important;
+    border: 1px solid #d8c8b5 !important;
+}
+
+.confirmation-box .confirmation-buttons .no-button {
+    background-color: #eee4d6 !important;
+    color: #49382e !important;
+    border: 1px solid #d8c8b5 !important;
+}
