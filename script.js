@@ -404,6 +404,34 @@ document.getElementById("information-form").addEventListener("submit", function(
         return;
     }
 
+    const distanceInput = document.getElementById("delivery-distance");
+    const distance = Number(distanceInput.value);
+
+    if (distanceInput.value.trim() === "" || !Number.isFinite(distance) || distance < 0) {
+        alert("Please enter a valid delivery distance in kilometers.");
+        return;
+    }
+
+    const paymentType = getPaymentType(selectedPayment);
+    const paymentDetails = {};
+
+    if (paymentType === "wallet") {
+        paymentDetails.number = document.getElementById("payment-number").value.trim();
+        paymentDetails.name = document.getElementById("payment-name").value.trim();
+    } else if (paymentType === "ecard") {
+        paymentDetails.reference = document.getElementById("payment-reference").value.trim();
+        paymentDetails.cardholder = document.getElementById("payment-cardholder").value.trim();
+    } else {
+        paymentDetails.confirmationName = document.getElementById("payment-confirmation-name").value.trim();
+    }
+
+    if (Object.values(paymentDetails).some(value => !value)) {
+        alert("Please complete all required payment details.");
+        return;
+    }
+
+    customer.deliveryDistance = distance;
+    customer.paymentDetails = paymentDetails;
     customer.paymentMethod = selectedPayment.value;
 
     saveCustomer();
@@ -481,7 +509,25 @@ function displayOrderReview() {
         `;
     }).join("");
 
-    reviewTotal.textContent = total.toFixed(2);
+    const shippingFee = getShippingFee(Number(customer.deliveryDistance));
+
+    reviewItems.innerHTML += `
+        <div class="review-item">
+            <span>Shipping Fee (${customer.deliveryDistance} km)</span>
+            <strong>₱${shippingFee.toFixed(2)}</strong>
+        </div>
+        <p class="shipping-explanation">
+            The delivery fee depends on the distance between Little Moments Cafe
+            and your delivery address. Longer distances require more travel.
+        </p>
+    `;
+
+    const paymentInfo = Object.entries(customer.paymentDetails || {})
+        .map(([key, value]) => `<p><strong>${escapeHTML(key)}:</strong> ${escapeHTML(value)}</p>`)
+        .join("");
+
+    reviewCustomer.innerHTML += paymentInfo;
+    reviewTotal.textContent = (total + shippingFee).toFixed(2);
 
     showPanel("order-review");
 }
@@ -532,11 +578,18 @@ function confirmOrder() {
         `;
     }).join("");
 
+    const shippingFee = getShippingFee(Number(customer.deliveryDistance));
+
     document.getElementById("confirmed-items").innerHTML =
-        orderSummary;
+        orderSummary + `
+            <div class="review-item">
+                <span>Shipping Fee</span>
+                <strong>₱${shippingFee.toFixed(2)}</strong>
+            </div>
+        `;
 
     document.getElementById("confirmed-total").textContent =
-        total.toFixed(2);
+        (total + shippingFee).toFixed(2);
 
     document.getElementById("confirmed-payment").textContent =
         customer.paymentMethod || "Not selected";
@@ -600,3 +653,120 @@ if (customer) {
 }
 
 updateCart();
+
+
+function getPaymentType(radio) {
+    const label = radio.closest("label").textContent.toLowerCase();
+    const value = radio.value.toLowerCase();
+
+    if (label.includes("cashg") || value.includes("cashg") ||
+        label.includes("birdpay") || value.includes("birdpay")) {
+        return "wallet";
+    }
+
+    if (label.includes("e-cards") || value.includes("e-cards") ||
+        label.includes("credit") || value.includes("debit") ||
+        value.includes("card")) {
+        return "ecard";
+    }
+
+    return "cod";
+}
+
+function getShippingFee(km) {
+    if (km <= 2) return 30;
+    if (km <= 5) return 45;
+    if (km <= 8) return 60;
+    if (km <= 12) return 80;
+    return 100;
+}
+
+function setupCheckoutFields() {
+    const form = document.getElementById("information-form");
+    const fieldset = form.querySelector("fieldset");
+    const note = fieldset.querySelector(".payment-note");
+
+    const distanceBox = document.createElement("div");
+    distanceBox.className = "checkout-extra-field";
+    distanceBox.innerHTML = `
+        <label for="delivery-distance">Delivery Distance (km)</label>
+        <input type="number" id="delivery-distance" min="0.1" max="30"
+            step="0.1" placeholder="Enter estimated distance" required>
+        <p class="shipping-explanation">
+            A delivery fee is added according to the distance from
+            Little Moments Cafe to your delivery address. Longer distances
+            require more travel.
+        </p>
+        <p id="shipping-estimate">Estimated shipping fee: ₱30.00</p>
+    `;
+    fieldset.parentNode.insertBefore(distanceBox, fieldset);
+
+    const paymentFields = document.createElement("div");
+    paymentFields.id = "payment-extra-fields";
+    paymentFields.className = "checkout-extra-field";
+    fieldset.insertBefore(paymentFields, note);
+
+    function updatePaymentFields() {
+        const selected = form.querySelector('input[name="payment-method"]:checked');
+
+        if (!selected) {
+            paymentFields.innerHTML = "";
+            return;
+        }
+
+        const type = getPaymentType(selected);
+
+        if (type === "wallet") {
+            paymentFields.innerHTML = `
+                <label for="payment-number">Account Number</label>
+                <input id="payment-number" type="text" placeholder="Enter account number" required>
+                <label for="payment-name">Account Name</label>
+                <input id="payment-name" type="text" placeholder="Enter account name" required>
+            `;
+        } else if (type === "ecard") {
+            paymentFields.innerHTML = `
+                <label for="payment-reference">Reference Number</label>
+                <input id="payment-reference" type="text" placeholder="Enter reference number" required>
+                <label for="payment-cardholder">Cardholder Name</label>
+                <input id="payment-cardholder" type="text" placeholder="Enter cardholder name" required>
+            `;
+        } else {
+            paymentFields.innerHTML = `
+                <label for="payment-confirmation-name">Confirmation Name</label>
+                <input id="payment-confirmation-name" type="text" placeholder="Enter confirmation name" required>
+            `;
+        }
+    }
+
+    form.querySelectorAll('input[name="payment-method"]').forEach(function(radio) {
+        const label = radio.closest("label");
+
+        if (radio.value.toLowerCase().includes("credit") ||
+            radio.value.toLowerCase().includes("debit")) {
+            radio.value = "E-Cards";
+            Array.from(label.childNodes).forEach(function(node) {
+                if (node.nodeType === 3 && node.textContent.trim()) {
+                    node.textContent = " E-Cards";
+                }
+            });
+        }
+
+        radio.addEventListener("change", updatePaymentFields);
+    });
+
+    distanceBox.querySelector("#delivery-distance").addEventListener("input", function() {
+        const km = Number(this.value);
+        const estimate = document.getElementById("shipping-estimate");
+
+        if (this.value === "" || km <= 0) {
+            estimate.textContent = "Enter your distance to calculate the shipping fee.";
+        } else {
+            estimate.textContent = "Estimated shipping fee: ₱" + getShippingFee(km).toFixed(2);
+        }
+    });
+
+    updatePaymentFields();
+}
+
+
+setupCheckoutFields();
