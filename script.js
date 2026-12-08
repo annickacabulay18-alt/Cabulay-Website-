@@ -352,6 +352,14 @@ function showOrderInformation() {
     document.getElementById("info-contact").value = customer.contact || "";
     document.getElementById("customer-address").value = customer.address || "";
 
+    const savedPayment = document.querySelector(
+        'input[name="payment-method"][value="' + (customer.paymentMethod || "") + '"]'
+    );
+
+    if (savedPayment) {
+        savedPayment.checked = true;
+    }
+
     showPanel("order-information");
 }
 
@@ -389,6 +397,17 @@ document.getElementById("information-form").addEventListener("submit", function(
         return;
     }
 
+    const selectedPayment = document.querySelector(
+        'input[name="payment-method"]:checked'
+    );
+
+    if (!selectedPayment) {
+        alert("Please select a payment method.");
+        return;
+    }
+
+    customer.paymentMethod = selectedPayment.value;
+
     saveCustomer();
     displayOrderReview();
 });
@@ -422,6 +441,7 @@ function displayOrderReview() {
         <p><strong>Name:</strong> ${escapeHTML(customer.name)}</p>
         <p><strong>Email/Phone:</strong> ${escapeHTML(customer.contact)}</p>
         <p><strong>Address:</strong> ${escapeHTML(customer.address)}</p>
+        <p><strong>Payment Method:</strong> ${escapeHTML(customer.paymentMethod || "Not selected")}</p>
     `;
 
     let total = 0;
@@ -494,6 +514,9 @@ function confirmOrder() {
 
     document.getElementById("confirmed-total").textContent =
         total.toFixed(2);
+
+    document.getElementById("confirmed-payment").textContent =
+        customer.paymentMethod || "Not selected";
 
     cart = {};
 

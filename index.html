@@ -97,6 +97,32 @@
             <label for="customer-address">Complete Address</label>
             <textarea id="customer-address" rows="3" placeholder="Enter your complete address" required></textarea>
 
+            <fieldset class="payment-options">
+                <legend>Payment Method</legend>
+
+                <label>
+                    <input type="radio" name="payment-method" value="CashG" required>
+                    CashG - Online Wallet
+                </label>
+
+                <label>
+                    <input type="radio" name="payment-method" value="BirdPay">
+                    BirdPay - Online Wallet
+                </label>
+
+                <label>
+                    <input type="radio" name="payment-method" value="Credit / Debit Card">
+                    Credit / Debit Card
+                </label>
+
+                <label>
+                    <input type="radio" name="payment-method" value="Cash on Delivery (COD)">
+                    Cash on Delivery (COD)
+                </label>
+
+                <p class="payment-note">Demo payment options only. No actual payment will be processed.</p>
+            </fieldset>
+
             <button type="submit" class="main-button">Continue to My Order</button>
         </form>
 
@@ -153,6 +179,7 @@
         <h3>Order Summary</h3>
         <div id="confirmed-items"></div>
         <h3>Total: ₱<span id="confirmed-total">0.00</span></h3>
+        <p><strong>Payment Method:</strong> <span id="confirmed-payment"></span></p>
         <button class="main-button" onclick="newOrder()">Back to Home</button>
     </div>
 </section>
