@@ -417,11 +417,39 @@ document.getElementById("information-form").addEventListener("submit", function(
     displayOrderReview();
 });
 
+
+function showEmptyCartPopup() {
+    const oldPopup = document.querySelector(".empty-cart-overlay");
+    if (oldPopup) oldPopup.remove();
+
+    const overlay = document.createElement("div");
+    overlay.className = "empty-cart-overlay";
+
+    overlay.innerHTML = `
+        <div class="empty-cart-popup">
+            <div class="empty-cart-popup-icon">☕</div>
+            <h2>Oops! Your Cart is Empty</h2>
+            <p>Looks like you haven't picked your treats yet.</p>
+            <p>There's something sweet waiting for you!</p>
+            <button onclick="closeEmptyCartPopup(); showOverview();">
+                Let's Order!
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+}
+
+function closeEmptyCartPopup() {
+    const popup = document.querySelector(".empty-cart-overlay");
+    if (popup) popup.remove();
+}
+
 function proceedToOrder() {
     const items = Object.keys(cart);
 
     if (items.length === 0) {
-        alert("Your cart is empty! Please add something first.");
+        showEmptyCartPopup();
         return;
     }
 
@@ -434,7 +462,7 @@ function proceedToOrder() {
 
 function displayOrderReview() {
     if (Object.keys(cart).length === 0) {
-        alert("Your cart is empty!");
+        showEmptyCartPopup();
         return;
     }
 
@@ -490,7 +518,7 @@ function editOrder() {
 
 function confirmOrder() {
     if (Object.keys(cart).length === 0) {
-        alert("Your cart is empty!");
+        showEmptyCartPopup();
         return;
     }
 
