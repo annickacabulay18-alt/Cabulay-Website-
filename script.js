@@ -286,14 +286,7 @@ function updateCart() {
     const items = Object.entries(cart);
 
     if (items.length === 0) {
-        cartItems.innerHTML = `
-            <div class="empty-cart">
-                <div class="empty-cart-icon">☕</div>
-                <h3>Your Cart is Empty</h3>
-                <p>Looks like you haven't added anything yet.</p>
-                <p>Explore our menu and find something sweet!</p>
-            </div>
-        `;
+        cartItems.innerHTML = "";
     } else {
         cartItems.innerHTML = items.map(function(entry) {
             const id = entry[0];
