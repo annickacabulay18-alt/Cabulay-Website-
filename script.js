@@ -416,13 +416,14 @@ document.getElementById("information-form").addEventListener("submit", function(
     const paymentDetails = {};
 
     if (paymentType === "wallet") {
-        paymentDetails.number = document.getElementById("payment-number").value.trim();
+        paymentDetails.phone = document.getElementById("payment-number").value.trim();
         paymentDetails.name = document.getElementById("payment-name").value.trim();
     } else if (paymentType === "ecard") {
         paymentDetails.reference = document.getElementById("payment-reference").value.trim();
         paymentDetails.cardholder = document.getElementById("payment-cardholder").value.trim();
     } else {
         paymentDetails.confirmationName = document.getElementById("payment-confirmation-name").value.trim();
+        paymentDetails.phone = document.getElementById("payment-cod-phone").value.trim();
     }
 
     if (Object.values(paymentDetails).some(value => !value)) {
@@ -522,8 +523,16 @@ function displayOrderReview() {
         </p>
     `;
 
+    const paymentLabels = {
+        phone: "Phone Number",
+        name: "Account Name",
+        reference: "Reference Number",
+        cardholder: "Cardholder Name",
+        confirmationName: "Confirmation Name"
+    };
+
     const paymentInfo = Object.entries(customer.paymentDetails || {})
-        .map(([key, value]) => `<p><strong>${escapeHTML(key)}:</strong> ${escapeHTML(value)}</p>`)
+        .map(([key, value]) => `<p><strong>${paymentLabels[key] || escapeHTML(key)}:</strong> ${escapeHTML(value)}</p>`)
         .join("");
 
     reviewCustomer.innerHTML += paymentInfo;
@@ -718,8 +727,8 @@ function setupCheckoutFields() {
 
         if (type === "wallet") {
             paymentFields.innerHTML = `
-                <label for="payment-number">Account Number</label>
-                <input id="payment-number" type="text" placeholder="Enter account number" required>
+                <label for="payment-number">Phone Number</label>
+                <input id="payment-number" type="tel" placeholder="Enter wallet phone number" required>
                 <label for="payment-name">Account Name</label>
                 <input id="payment-name" type="text" placeholder="Enter account name" required>
             `;
@@ -734,7 +743,35 @@ function setupCheckoutFields() {
             paymentFields.innerHTML = `
                 <label for="payment-confirmation-name">Confirmation Name</label>
                 <input id="payment-confirmation-name" type="text" placeholder="Enter confirmation name" required>
+                <label for="payment-cod-phone">Phone Number for COD Calls</label>
+                <input id="payment-cod-phone" type="tel" placeholder="Enter contact number for delivery calls" required>
             `;
+        }
+
+        paymentFields.insertAdjacentHTML("beforeend", `
+            <p id="payment-amount-due" class="payment-amount-due">
+                Total Amount to Pay: ₱0.00
+            </p>
+        `);
+
+        updateAmountDue();
+    }
+
+    function updateAmountDue() {
+        const distanceInput = document.getElementById("delivery-distance");
+        const km = Number(distanceInput.value);
+        const shipping = distanceInput.value.trim() && km > 0
+            ? getShippingFee(km) : 0;
+
+        const subtotal = Object.values(cart).reduce(function(sum, item) {
+            return sum + item.price * item.quantity;
+        }, 0);
+
+        const amount = subtotal + shipping;
+        const amountDisplay = document.getElementById("payment-amount-due");
+
+        if (amountDisplay) {
+            amountDisplay.textContent = "Total Amount to Pay: ₱" + amount.toFixed(2);
         }
     }
 
@@ -763,6 +800,8 @@ function setupCheckoutFields() {
         } else {
             estimate.textContent = "Estimated shipping fee: ₱" + getShippingFee(km).toFixed(2);
         }
+
+        updateAmountDue();
     });
 
     updatePaymentFields();

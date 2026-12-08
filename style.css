@@ -849,3 +849,15 @@ footer p {
     font-weight: bold;
     margin-top: 10px;
 }
+
+
+/* TOTAL AMOUNT DISPLAY IN PAYMENT OPTIONS */
+.payment-amount-due {
+    margin-top: 18px;
+    padding: 12px;
+    background: #eee4d6;
+    color: #49382e;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+}
