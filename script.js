@@ -94,7 +94,7 @@ function showCafeConfirmation(message, onConfirm) {
         <p>${escapeHTML(message)}</p>
 
         <div class="confirmation-buttons">
-            <button class="confirm-cancel-button">Yes, Cancel</button>
+            <button class="confirm-cancel-button">Yes</button>
         </div>
     `;
 
