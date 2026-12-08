@@ -805,62 +805,8 @@ footer p {
 }
 
 
-/* EMPTY CART POPUP */
-.empty-cart-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(40, 28, 20, 0.55);
-    display: flex;
+
+/* Center the Let's Order button */
+.empty-cart-actions {
     justify-content: center;
-    align-items: center;
-    padding: 20px;
-    z-index: 9999;
-}
-
-.empty-cart-popup {
-    background: #faf6ef;
-    color: #49382e;
-    width: 100%;
-    max-width: 390px;
-    padding: 35px 25px;
-    border-radius: 18px;
-    text-align: center;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
-    animation: emptyPopupAppear 0.25s ease;
-}
-
-.empty-cart-popup-icon {
-    font-size: 48px;
-    margin-bottom: 12px;
-}
-
-.empty-cart-popup h2 {
-    font-family: Georgia, serif;
-    margin-bottom: 12px;
-}
-
-.empty-cart-popup p {
-    color: #806b5a;
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.empty-cart-popup button {
-    background: #49382e;
-    color: white;
-    border: none;
-    border-radius: 25px;
-    padding: 12px 28px;
-    margin-top: 18px;
-    cursor: pointer;
-    font-size: 15px;
-}
-
-.empty-cart-popup button:hover {
-    background: #a47b5b;
-}
-
-@keyframes emptyPopupAppear {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
 }

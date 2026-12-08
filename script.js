@@ -419,30 +419,27 @@ document.getElementById("information-form").addEventListener("submit", function(
 
 
 function showEmptyCartPopup() {
-    const oldPopup = document.querySelector(".empty-cart-overlay");
-    if (oldPopup) oldPopup.remove();
-
     const overlay = document.createElement("div");
-    overlay.className = "empty-cart-overlay";
+    overlay.className = "confirmation-overlay";
 
-    overlay.innerHTML = `
-        <div class="empty-cart-popup">
-            <div class="empty-cart-popup-icon">☕</div>
-            <h2>Oops! Your Cart is Empty</h2>
-            <p>Looks like you haven't picked your treats yet.</p>
-            <p>There's something sweet waiting for you!</p>
-            <button onclick="closeEmptyCartPopup(); showOverview();">
-                Let's Order!
-            </button>
+    const modal = document.createElement("div");
+    modal.className = "confirmation-box";
+
+    modal.innerHTML = `
+        <h2>Your Cart is Empty</h2>
+        <p>You haven't added anything to your cart yet.</p>
+        <div class="confirmation-buttons empty-cart-actions">
+            <button class="confirm-cancel-button">Let's Order!</button>
         </div>
     `;
 
+    overlay.appendChild(modal);
     document.body.appendChild(overlay);
-}
 
-function closeEmptyCartPopup() {
-    const popup = document.querySelector(".empty-cart-overlay");
-    if (popup) popup.remove();
+    modal.querySelector(".confirm-cancel-button").addEventListener("click", function() {
+        overlay.remove();
+        showOverview();
+    });
 }
 
 function proceedToOrder() {
