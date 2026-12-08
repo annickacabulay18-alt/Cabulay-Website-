@@ -471,4 +471,9 @@ function newOrder() {
     );
 }
 
+document.getElementById("account-link").addEventListener("click", function(event) {
+    event.preventDefault();
+    showLogin();
+});
+
 updateCart();
