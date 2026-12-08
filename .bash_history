@@ -64,3 +64,20 @@ git config --global credential.helper store
 git push origin main
 git config --global --get credential.helper
 git push origin main
+git status
+git add .
+git commit -m "Update customer login and ordering system"
+pwd
+git rev-parse --show-toplevel
+cd ~/Cabulay-website
+git rev-parse --show-toplevel
+git status
+git remote -v
+git branch
+git status
+git remote -v
+git add index.html style.css script.js
+git status
+git commit -m "Update customer login and ordering system"
+git push origin main
+git add .
